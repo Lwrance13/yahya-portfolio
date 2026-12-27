@@ -20,6 +20,7 @@
     $(".ev__fill")?.style.setProperty("stroke-dashoffset", "69");
     setupAnchors(null);
     setupHeader(null);
+    setupFilters(false);
     return;
   }
 
@@ -258,6 +259,44 @@
     });
   }
 
+  /* ---------- All projects ---------- */
+  const rows = $$(".row");
+  gsap.set(rows, { autoAlpha: 0, y: 40 });
+  ScrollTrigger.batch(rows, {
+    start: "top 94%",
+    once: true,
+    onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.07, ease: "expo.out" }),
+  });
+  gsap.from(".filter", { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: ".filters", start: "top 90%" } });
+  setupFilters(true);
+
+  if (finePointer) {
+    const preview = $(".preview");
+    const pImg = $("img", preview);
+    const pLabel = $("span", preview);
+    const px = gsap.quickTo(preview, "x", { duration: 0.6, ease: "power3" });
+    const py = gsap.quickTo(preview, "y", { duration: 0.6, ease: "power3" });
+    const pr = gsap.quickTo(preview, "rotation", { duration: 0.8, ease: "power3" });
+    let lastX = 0;
+    gsap.set(preview, { scale: 0.7 });
+    rows.forEach((row) => {
+      row.addEventListener("mouseenter", () => {
+        const img = row.dataset.img;
+        preview.classList.toggle("has-img", !!img);
+        if (img) pImg.src = img;
+        pLabel.textContent = row.dataset.label || "";
+        gsap.to(preview, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out", overwrite: "auto" });
+      });
+    });
+    $(".rows").addEventListener("mouseleave", () => gsap.to(preview, { autoAlpha: 0, scale: 0.7, duration: 0.4, ease: "power3.out", overwrite: "auto" }));
+    $(".rows").addEventListener("mousemove", (e) => {
+      px(e.clientX + 40);
+      py(e.clientY - preview.offsetHeight / 2);
+      pr(gsap.utils.clamp(-10, 10, (e.clientX - lastX) * 0.6));
+      lastX = e.clientX;
+    });
+  }
+
   /* ---------- Education & skills ---------- */
   gsap.from(".label", { autoAlpha: 0, x: -20, duration: 1, stagger: 0.2, ease: "expo.out", scrollTrigger: { trigger: ".about__edu", start: "top 75%" } });
   gsap.from(".edu li", { autoAlpha: 0, y: 30, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".edu", start: "top 85%" } });
@@ -382,6 +421,38 @@
     const update = (y) => header.classList.toggle("is-scrolled", y > 40);
     if (lenisInstance) lenisInstance.on("scroll", (e) => update(e.scroll));
     else window.addEventListener("scroll", () => update(window.scrollY), { passive: true });
+  }
+
+  function setupFilters(animate) {
+    const buttons = $$(".filter");
+    const items = $$(".row");
+    const list = $(".rows");
+    const count = $(".archive__count b");
+    buttons.forEach((btn) =>
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("is-active")) return;
+        buttons.forEach((b) => b.classList.toggle("is-active", b === btn));
+        const f = btn.dataset.filter;
+        const show = items.filter((r) => f === "all" || r.dataset.cat.split(" ").includes(f));
+        const apply = () => {
+          items.forEach((r) => (r.hidden = !show.includes(r)));
+          count.textContent = show.length;
+        };
+        if (!animate) return apply();
+        gsap.to(list, {
+          autoAlpha: 0,
+          y: 12,
+          duration: 0.25,
+          ease: "power2.in",
+          onComplete: () => {
+            apply();
+            gsap.set(list, { autoAlpha: 1, y: 0 });
+            gsap.fromTo(show, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.045, ease: "expo.out" });
+            ScrollTrigger.refresh();
+          },
+        });
+      })
+    );
   }
 
   function setupMenu() {
