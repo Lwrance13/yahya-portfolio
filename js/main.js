@@ -162,7 +162,7 @@
   }
 
   const mm = gsap.matchMedia();
-  mm.add("(min-width: 821px)", () => {
+  mm.add("(min-width: 1181px), (min-width: 821px) and (min-aspect-ratio: 4/5)", () => {
     const tl = gsap.timeline({
       scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
     });
@@ -453,10 +453,13 @@
   function setupMenu() {
     const burger = $(".header__burger");
     if (!burger) return;
-    burger.addEventListener("click", () => {
-      const open = body.classList.toggle("menu-open");
+    const setOpen = (open) => {
+      body.classList.toggle("menu-open", open);
       burger.setAttribute("aria-expanded", String(open));
       $(".menu").setAttribute("aria-hidden", String(!open));
-    });
+    };
+    burger.addEventListener("click", () => setOpen(!body.classList.contains("menu-open")));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+    window.addEventListener("resize", () => window.innerWidth > 1100 && setOpen(false));
   }
 })();
