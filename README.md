@@ -2,7 +2,7 @@
 
 Animated personal portfolio of Muh. Yahya Al-Qadri: dark red theme, built with plain HTML/CSS/JS, GSAP + ScrollTrigger and Lenis smooth scroll.
 
-Live: https://lwrance13.github.io/yahya-portfolio/
+Live: https://yahya-portfolio-ten.vercel.app (mirror: https://lwrance13.github.io/yahya-portfolio/)
 
 ## Run locally
 
