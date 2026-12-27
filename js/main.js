@@ -226,15 +226,9 @@
         gsap.to(media, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", delay: d });
         if (pic) gsap.from(pic, { scale: 1.35, duration: 1.8, ease: "expo.out", delay: d + 0.2 });
         gsap.to($(".card__info", card), { autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", delay: d + 0.5 });
-        animateMock(card, d + 0.7);
       });
     },
   });
-
-  function animateMock(card, delay) {
-    const bars = $$(".phone__bars i", card);
-    if (bars.length) gsap.from(bars, { scaleY: 0, duration: 1, ease: "expo.out", stagger: 0.08, delay });
-  }
 
   if (finePointer) {
     cards.forEach((card) => {

@@ -423,32 +423,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card__info .arrow { color: #d7d7dc; }
 .card:hover .card__info .arrow { transform: translateX(8px); color: var(--red); }
 
-/* Project mockups */
-.mock--phone { background: linear-gradient(135deg, #3d060b, #0d0d10 70%); display: grid; place-items: center; perspective: 800px; }
-.phone {
-  position: relative;
-  width: 34%;
-  aspect-ratio: 9 / 18;
-  border-radius: 18px;
-  border: 3px solid #2a2a30;
-  background: linear-gradient(180deg, #151518, #0b0b0d);
-  padding: 22px 12px 12px;
-  transform: rotate(-8deg) translateY(14%);
-  transition: transform 0.9s var(--ease);
-  z-index: 2;
-  box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
-}
-.phone--back { position: absolute; left: 50%; top: 50%; translate: 10% -46%; transform: rotate(10deg) translateY(10%); background: var(--red-2); border-color: #3a0a0f; z-index: 1; opacity: 0.85; padding: 0; }
-.phone__notch { position: absolute; top: 6px; left: 50%; width: 30%; height: 6px; border-radius: 6px; background: #2a2a30; transform: translateX(-50%); }
-.phone small { font: 500 8px var(--mono); color: var(--red); letter-spacing: 0.2em; }
-.phone strong { display: block; font: 400 clamp(14px, 1.4vw, 20px)/1 var(--display); margin: 4px 0 10px; }
-.phone__bars { display: flex; align-items: flex-end; gap: 4px; height: 32%; }
-.phone__bars i { flex: 1; height: var(--h); background: linear-gradient(180deg, var(--red), var(--red-3)); border-radius: 2px; transform-origin: bottom; }
-.phone__chip { margin-top: 10px; font: 500 8px var(--mono); padding: 4px 6px; border-radius: 4px; background: rgba(227, 18, 31, 0.18); color: #ff8a92; text-align: center; }
-.card:hover .phone { transform: rotate(-3deg) translateY(4%); }
-.card:hover .phone--back { transform: rotate(16deg) translateY(6%); }
-
-
 /* ---------- All projects ---------- */
 .archive { position: relative; padding: clamp(70px, 9vw, 120px) var(--pad); border-bottom: 1px solid var(--line); }
 .archive__count { font: 500 12px var(--mono); letter-spacing: 0.15em; color: var(--muted); white-space: nowrap; }
