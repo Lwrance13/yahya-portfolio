@@ -422,11 +422,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card:hover .card__info .arrow { transform: translateX(8px); color: var(--red); }
 
 /* Project mockups */
-.mock__bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); font: 400 10px var(--mono); color: var(--muted); z-index: 2; background: rgba(10, 10, 11, 0.6); }
-.mock__bar i { width: 7px; height: 7px; border-radius: 50%; background: #333; }
-.mock__bar i:first-child { background: var(--red); }
-.mock__bar span { margin-left: 10px; }
-
 .mock--phone { background: linear-gradient(135deg, #3d060b, #0d0d10 70%); display: grid; place-items: center; perspective: 800px; }
 .phone {
   position: relative;
@@ -451,24 +446,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .card:hover .phone { transform: rotate(-3deg) translateY(4%); }
 .card:hover .phone--back { transform: rotate(16deg) translateY(6%); }
 
-.mock--code { background: #0c0c0e; }
-.mock--code pre { position: absolute; inset: 44px 18px 18px; font: 400 clamp(10px, 0.95vw, 13px)/1.7 var(--mono); color: #d6d6db; white-space: pre; overflow: hidden; }
-.mock--code b { color: var(--red); font-weight: 500; }
-.mock--code s { text-decoration: none; color: #ffb3b8; }
-.mock--code u { text-decoration: none; color: #ff6b6b; }
-.caret { display: inline-block; width: 7px; height: 1em; background: var(--red); vertical-align: middle; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-
-.mock--ev { background: radial-gradient(circle at 25% 50%, rgba(227, 18, 31, 0.3), transparent 50%), #0d0d10; display: flex; align-items: center; gap: 8%; padding: 0 9%; }
-.ev__ring { position: relative; width: 38%; flex: none; }
-.ev__ring svg { width: 100%; transform: rotate(-90deg); }
-.ev__ring circle { fill: none; stroke: #222227; stroke-width: 8; }
-.ev__ring .ev__fill { stroke: var(--red); stroke-linecap: round; stroke-dasharray: 314; stroke-dashoffset: 314; }
-.ev__ring span { position: absolute; inset: 0; display: grid; place-items: center; font: 400 clamp(22px, 2.4vw, 36px)/1 var(--display); }
-.ev__ring small { font-size: 0.45em; }
-.ev__text small { font: 500 9px var(--mono); color: var(--muted); letter-spacing: 0.12em; }
-.ev__text strong { display: block; font: 400 clamp(24px, 2.6vw, 40px)/1 var(--display); margin: 6px 0; }
-.ev__text em { font: normal 500 10px var(--mono); color: var(--red); letter-spacing: 0.1em; }
 
 /* ---------- All projects ---------- */
 .archive { position: relative; padding: clamp(70px, 9vw, 120px) var(--pad); border-bottom: 1px solid var(--line); }

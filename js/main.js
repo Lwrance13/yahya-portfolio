@@ -17,7 +17,6 @@
     loader?.remove();
     $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count + (el.dataset.suffix || "")));
     $$(".steps li").forEach((li) => li.classList.add("is-active"));
-    $(".ev__fill")?.style.setProperty("stroke-dashoffset", "69");
     setupAnchors(null);
     setupHeader(null);
     setupFilters(false);
@@ -235,10 +234,6 @@
   function animateMock(card, delay) {
     const bars = $$(".phone__bars i", card);
     if (bars.length) gsap.from(bars, { scaleY: 0, duration: 1, ease: "expo.out", stagger: 0.08, delay });
-    const ring = $(".ev__fill", card);
-    if (ring) gsap.to(ring, { strokeDashoffset: 69, duration: 2, ease: "power3.out", delay });
-    const code = $(".mock--code pre", card);
-    if (code) gsap.fromTo(code, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "steps(8)", delay });
   }
 
   if (finePointer) {
