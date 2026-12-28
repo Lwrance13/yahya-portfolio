@@ -10,6 +10,7 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
   setupMenu();
+  setupLightbox();
 
   // Without GSAP or with reduced motion, show the final state with no animation.
   if (!hasGsap || reduced) {
@@ -34,6 +35,7 @@
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
     lenis.stop();
+    window.__lenis = lenis;
   }
   setupAnchors(lenis);
   setupHeader(lenis);
@@ -286,6 +288,19 @@
     });
   }
 
+  /* ---------- Certificates ---------- */
+  const certs = $$(".cert");
+  gsap.set(certs, { autoAlpha: 0, y: 50 });
+  ScrollTrigger.batch(certs, {
+    start: "top 90%",
+    once: true,
+    onEnter: (batch) =>
+      batch.forEach((cert, i) => {
+        gsap.to(cert, { autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", delay: i * 0.12 });
+        gsap.fromTo($(".cert__media", cert), { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", delay: i * 0.12 });
+      }),
+  });
+
   /* ---------- Education & skills ---------- */
   gsap.from(".label", { autoAlpha: 0, x: -20, duration: 1, stagger: 0.2, ease: "expo.out", scrollTrigger: { trigger: ".about__edu", start: "top 75%" } });
   gsap.from(".edu li", { autoAlpha: 0, y: 30, duration: 1, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: ".edu", start: "top 85%" } });
@@ -442,6 +457,70 @@
         });
       })
     );
+  }
+
+  function setupLightbox() {
+    const box = $(".lightbox");
+    if (!box) return;
+    const img = $(".lightbox__img", box);
+    const title = $(".lightbox__title", box);
+    const cap = $(".lightbox__cap", box);
+    const prev = $(".lightbox__nav--prev", box);
+    const next = $(".lightbox__nav--next", box);
+    let files = [];
+    let caps = [];
+    let index = 0;
+    let opener = null;
+
+    const show = (i) => {
+      index = (i + files.length) % files.length;
+      img.src = files[index];
+      img.alt = title.textContent + " (" + caps[index] + ")";
+      cap.textContent = caps[index] + (files.length > 1 ? `  ·  ${index + 1} / ${files.length}` : "");
+      prev.disabled = next.disabled = files.length < 2;
+    };
+    const open = (cert, trigger) => {
+      files = cert.dataset.files.split("|");
+      caps = cert.dataset.captions.split("|");
+      title.textContent = cert.dataset.title.replace(/&amp;/g, "&");
+      opener = trigger;
+      show(0);
+      box.hidden = false;
+      body.classList.add("lightbox-open");
+      window.__lenis?.stop();
+      $(".lightbox__close", box).focus();
+      if (window.gsap && !root.classList.contains("reduced")) {
+        gsap.fromTo(box, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: "power2.out" });
+        gsap.fromTo(img, { scale: 0.92, y: 30 }, { scale: 1, y: 0, duration: 0.7, ease: "expo.out" });
+      }
+    };
+    const close = () => {
+      if (box.hidden) return;
+      box.hidden = true;
+      body.classList.remove("lightbox-open");
+      window.__lenis?.start();
+      opener?.focus();
+    };
+
+    $$("[data-cert-open]").forEach((btn) => btn.addEventListener("click", () => open(btn.closest(".cert"), btn)));
+    $(".lightbox__close", box).addEventListener("click", close);
+    prev.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    box.addEventListener("click", (e) => e.target === box && close());
+    document.addEventListener("keydown", (e) => {
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft" && files.length > 1) show(index - 1);
+      else if (e.key === "ArrowRight" && files.length > 1) show(index + 1);
+    });
+    let startX = null;
+    box.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (startX === null || files.length < 2) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      startX = null;
+    });
   }
 
   function setupMenu() {
