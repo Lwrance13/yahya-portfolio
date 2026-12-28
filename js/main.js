@@ -21,6 +21,7 @@
     setupAnchors(null);
     setupHeader(null);
     setupFilters(false);
+    setupLanyard(false);
     return;
   }
 
@@ -351,16 +352,9 @@
     ease: "expo.out",
     scrollTrigger: { trigger: ".contact__list", start: "top 85%" },
   });
-  gsap.from(".laptop", {
-    y: 140,
-    rotationX: 35,
-    autoAlpha: 0,
-    transformPerspective: 1200,
-    transformOrigin: "50% 100%",
-    ease: "none",
-    scrollTrigger: { trigger: ".contact", start: "top 85%", end: "center 60%", scrub: 1 },
-  });
-  gsap.from(".mug", { x: -80, autoAlpha: 0, ease: "none", scrollTrigger: { trigger: ".contact", start: "top 70%", end: "center 60%", scrub: 1 } });
+
+  gsap.from([".lanyard__hint", ".lanyard__cta"], { autoAlpha: 0, y: 20, duration: 1, stagger: 0.15, ease: "expo.out", scrollTrigger: { trigger: ".lanyard", start: "top 60%" } });
+  setupLanyard(true);
 
   /* ---------- Cursor ---------- */
   if (finePointer) {
@@ -457,6 +451,212 @@
         });
       })
     );
+  }
+
+  // Verlet rope + two-point rigid card. Simulated only while the lanyard is on screen.
+  function setupLanyard(animated) {
+    const wrap = $("[data-lanyard]");
+    if (!wrap) return;
+    const card = $(".idcard", wrap);
+    const inner = $(".idcard__inner", wrap);
+    const path = $("#strapPath");
+    const textPath = $(".lanyard__text textPath", wrap);
+    const SEG = 10;
+    const GRAVITY = 0.55;
+    const DAMPING = 0.985;
+    const pts = Array.from({ length: SEG + 2 }, () => ({ x: 0, y: 0, px: 0, py: 0, w: 1 }));
+    const top = pts[SEG];
+    const bot = pts[SEG + 1];
+    top.w = bot.w = 0.35;
+    pts[0].w = 0;
+    let W = 0, cw = 0, ch = 0, segLen = 0, reach = 0;
+    let spin = 0, spinVel = 0, face = 0, tilt = 0;
+    let drag = null, visible = false, raf = 0, last = 0, acc = 0, still = 0, dropped = false;
+
+    const measure = () => {
+      W = wrap.clientWidth;
+      const H = wrap.clientHeight;
+      cw = card.offsetWidth;
+      ch = card.offsetHeight;
+      const rope = Math.max(90, H - ch - 150);
+      segLen = rope / SEG;
+      reach = rope;
+      pts[0].x = pts[0].px = W / 2;
+      pts[0].y = pts[0].py = 0;
+    };
+
+    const hang = (dx = 0, dy = 0) => {
+      for (let i = 1; i <= SEG; i++) {
+        const k = i / SEG;
+        const x = W / 2 + dx * k * k, y = i * segLen + dy * k;
+        Object.assign(pts[i], { x, y, px: x, py: y });
+      }
+      Object.assign(bot, { x: top.x + dx * 0.15, y: top.y + ch, px: top.x + dx * 0.15, py: top.y + ch });
+    };
+
+    const relax = (a, b, len, rigid) => {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 0.0001;
+      if (!rigid && d <= len) return;
+      const sum = a.w + b.w;
+      if (!sum) return;
+      const diff = (d - len) / d / sum;
+      a.x += dx * diff * a.w; a.y += dy * diff * a.w;
+      b.x -= dx * diff * b.w; b.y -= dy * diff * b.w;
+    };
+
+    const step = () => {
+      for (let i = 1; i < pts.length; i++) {
+        const p = pts[i];
+        const vx = (p.x - p.px) * DAMPING, vy = (p.y - p.py) * DAMPING;
+        p.px = p.x; p.py = p.y;
+        p.x += vx; p.y += vy + GRAVITY;
+      }
+      for (let it = 0; it < 14; it++) {
+        for (let i = 0; i < SEG; i++) relax(pts[i], pts[i + 1], segLen, false);
+        relax(top, bot, ch, true);
+        if (drag) {
+          let tx = drag.x, ty = drag.y;
+          const max = reach + drag.t * ch;
+          const ax = tx - pts[0].x, ay = ty - pts[0].y, d = Math.hypot(ax, ay);
+          if (d > max) { tx = pts[0].x + (ax / d) * max; ty = pts[0].y + (ay / d) * max; }
+          const ox = tx - (top.x + (bot.x - top.x) * drag.t), oy = ty - (top.y + (bot.y - top.y) * drag.t);
+          top.x += ox; top.y += oy; bot.x += ox; bot.y += oy;
+        }
+      }
+      const vx = (top.x - top.px + bot.x - bot.px) / 2;
+      const vy = (top.y - top.py + bot.y - bot.py) / 2;
+      const target = face * 180 + 360 * Math.round((spin - face * 180) / 360);
+      spinVel += vx * 0.45 + (target - spin) * 0.03;
+      spinVel *= 0.9;
+      spin += spinVel;
+      tilt += (Math.max(-18, Math.min(18, -vy * 1.6)) - tilt) * 0.2;
+      return Math.abs(vx) + Math.abs(vy) + Math.abs(spinVel) + Math.abs(target - spin) * 0.05;
+    };
+
+    const strap = () => {
+      const p = pts.slice(0, SEG + 1);
+      let d = `M${p[0].x.toFixed(1)},${p[0].y.toFixed(1)}`;
+      for (let i = 0; i < p.length - 1; i++) {
+        const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+        d += ` C${(p1.x + (p2.x - p0.x) / 6).toFixed(1)},${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)},${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      }
+      path.setAttribute("d", d);
+    };
+
+    const render = () => {
+      const rot = -Math.atan2(bot.x - top.x, bot.y - top.y);
+      card.style.transform = `translate3d(${(top.x - cw / 2).toFixed(2)}px, ${top.y.toFixed(2)}px, 0) rotate(${rot.toFixed(4)}rad)`;
+      inner.style.transform = `rotateY(${spin.toFixed(2)}deg) rotateX(${tilt.toFixed(2)}deg)`;
+      card.style.setProperty("--sheen", `${(((spin + rot * 160) % 360) + 360) % 360 / 3.6}%`);
+      strap();
+    };
+
+    const loop = (now) => {
+      raf = 0;
+      acc += Math.min(64, now - (last || now));
+      last = now;
+      let energy = 0;
+      while (acc >= 1000 / 60) {
+        energy = step();
+        acc -= 1000 / 60;
+      }
+      render();
+      still = energy < 0.02 && !drag ? still + 1 : 0;
+      if (visible && still < 90) raf = requestAnimationFrame(loop);
+    };
+    const wake = () => {
+      still = 0;
+      if (animated && visible && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(loop);
+      }
+    };
+
+    const flip = () => {
+      face ^= 1;
+      card.setAttribute("aria-pressed", String(!!face));
+      if (!animated) {
+        spin = face * 180;
+        render();
+      } else {
+        spinVel += face ? 9 : -9;
+        wake();
+      }
+    };
+
+    const local = (e) => {
+      const r = wrap.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    card.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      const p = local(e);
+      drag = { x: p.x, y: p.y, sx: p.x, sy: p.y, time: performance.now(), t: 0.5, moved: false };
+      if (animated) {
+        const ax = bot.x - top.x, ay = bot.y - top.y;
+        drag.t = Math.max(0, Math.min(1, ((p.x - top.x) * ax + (p.y - top.y) * ay) / (ch * ch)));
+        card.setPointerCapture(e.pointerId);
+        wake();
+      }
+    });
+    card.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const p = local(e);
+      drag.x = p.x;
+      drag.y = p.y;
+      if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 6) drag.moved = true;
+    });
+    const release = () => {
+      if (!drag) return;
+      const tap = !drag.moved && performance.now() - drag.time < 400;
+      drag = null;
+      if (tap) flip();
+      wake();
+    };
+    card.addEventListener("pointerup", release);
+    card.addEventListener("pointercancel", release);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        flip();
+      } else if (animated && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        const push = e.key === "ArrowLeft" ? -14 : 14;
+        bot.px -= push;
+        top.px -= push * 0.4;
+        wake();
+      }
+    });
+
+    const raised = () => hang(W * 0.28, -(reach + ch) * 1.15);
+    const reset = () => {
+      measure();
+      if (animated && !dropped) raised();
+      else hang();
+      render();
+    };
+    reset();
+    wrap.classList.add("is-live");
+    new ResizeObserver(() => {
+      const w = wrap.clientWidth;
+      if (Math.abs(w - W) < 1 && card.offsetWidth === cw) return;
+      reset();
+      wake();
+    }).observe(wrap);
+
+    if (!animated) {
+      $(".lanyard__hint", wrap).textContent = "Tap the card to flip";
+      return;
+    }
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !dropped && entry.intersectionRatio >= 0.25) dropped = true;
+        if (visible && dropped) wake();
+      },
+      { threshold: [0, 0.25] }
+    ).observe(wrap);
   }
 
   function setupLightbox() {

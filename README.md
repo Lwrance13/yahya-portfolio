@@ -14,7 +14,7 @@ Then open http://localhost:8000.
 
 ## Structure
 
-- `index.html`: page content (hero, featured projects, all-projects list with filters, certificates with viewer, education & skills, work process, contact)
+- `index.html`: page content (hero, featured projects, all-projects list with filters, certificates with viewer, education & skills, work process, contact with interactive ID-card lanyard)
 - `css/style.css`: styles and responsive layout
 - `js/main.js`: preloader, scroll/hover animations, custom cursor
 - `js/vendor/`: GSAP, ScrollTrigger and Lenis (vendored)
