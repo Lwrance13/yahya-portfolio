@@ -9,8 +9,9 @@
   --muted: #8b8b92;
   --line: rgba(255, 255, 255, 0.1);
   --pad: clamp(20px, 4vw, 64px);
-  --photo-h: min(94vh, 1000px);
-  --side: calc(50vw - var(--photo-h) * 0.234 - var(--pad) - 20px);
+  --photo-ratio: 0.671;
+  --photo-h: min(86vh, 980px, 56vw);
+  --side: calc(50vw - var(--photo-h) * var(--photo-ratio) / 2 - var(--pad) - 16px);
   --display: "Anton", "Impact", sans-serif;
   --sans: "Inter", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -294,9 +295,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hero__photo picture,
 .hero__photo img { height: 100%; width: auto; }
 .hero__photo img {
-  filter: contrast(1.06) saturate(0.85) drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
-  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
-  mask-image: linear-gradient(180deg, #000 70%, transparent 98%);
+  filter: contrast(1.04) saturate(0.95) drop-shadow(0 30px 60px rgba(0, 0, 0, 0.6));
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect;
 }
 
 
@@ -307,8 +310,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   max-width: var(--side);
   z-index: 3;
 }
-.hero__hello { font: 400 clamp(46px, 4.4vw, 72px)/1 var(--script); color: #fff; margin-bottom: -0.05em; }
-.hero__name { font: 400 clamp(50px, 5.6vw, 104px)/0.92 var(--display); letter-spacing: 0.005em; white-space: nowrap; }
+.hero__hello { font: 400 min(clamp(46px, 4.4vw, 72px), calc(var(--side) / 5.4))/1 var(--script); color: #fff; margin-bottom: -0.05em; }
+.hero__name { font: 400 min(clamp(50px, 5.6vw, 104px), calc(var(--side) / 4.1))/0.92 var(--display); letter-spacing: 0.005em; white-space: nowrap; }
 .hero__name .line { display: block; overflow: hidden; padding-bottom: 0.02em; }
 .hero__name .line > span { display: block; }
 .hero__role { margin-top: 18px; font: 600 clamp(15px, 1.25vw, 20px)/1.25 var(--sans); color: var(--red); letter-spacing: 0.02em; }
@@ -940,6 +943,8 @@ body.lightbox-open { overflow: hidden; }
   .hero__glow { bottom: auto; top: 30vh; }
   .hero__left, .hero__right { position: relative; inset: auto; width: auto; max-width: none; }
   .hero__left { margin-top: -64px; }
+  .hero__hello { font-size: clamp(40px, 10vw, 64px); }
+  .hero__name { font-size: clamp(44px, 12.5vw, 80px); }
   .hero__right { margin-top: 36px; gap: 26px; justify-content: flex-start; }
   .hero__tag { margin-left: 0; }
   .hero__scroll { display: none; }
